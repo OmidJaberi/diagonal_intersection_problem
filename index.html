@@ -35,6 +35,8 @@
 			background: black;
 			border: 1px solid red;
 			border-radius: 15px;
+			width: 90vw;
+			height: 70vh;
 		}
 	</style>
 </head>
@@ -65,17 +67,12 @@
 	let width, height;
 
 	function resize() {
-		let displayWidth = 800;
-		let displayHeight = 500;
-		let scale = 2;
-		canvas.style.width = displayWidth + 'px';
-		canvas.style.height = displayHeight + 'px';
-		width = displayWidth * scale;
-		height = displayHeight * scale;
+		const rect = canvas.getBoundingClientRect();
+		width = 2 * rect.width;
+		height = 2 * rect.height;
 		canvas.width = width;
 		canvas.height = height;
 	}
-
 	resize();
 
 	let draw_points, shadow_squares;
@@ -191,6 +188,8 @@
 		draw_grid(n, m);
 	}
 	update();
+
+	window.addEventListener("resize", () => {resize(); update();});
 
 	</script>
 </body>
