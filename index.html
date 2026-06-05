@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html>
+<head>
+	<meta charset="utf-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+	<meta name="HandheldFriendly" content="true" />
+	<title>Diagonal on Grid</title>
+	<style type="text/css">
+		body {
+			overflow: hidden;
+			background: #111;
+			display: flex;
+			flex-direction: column;
+			justify-content: center;
+			align-items: center;
+			height: 90vh;
+		}
+		form {
+			display: flex;
+			flex-direction: row;
+			background: #333;
+			color: white;
+			padding: 1rem;
+			margin: 1rem;
+			border-radius: 15px;
+		}
+		form div {
+			margin: 1rem;
+		}
+		input[type="number"] {
+			width: 3rem;
+		}
+		canvas {
+			/*cursor: none;*/
+			background: black;
+			border: 1px solid red;
+			border-radius: 15px;
+		}
+	</style>
+</head>
+<body>
+	<form>
+		<div>
+			<label>Width: </label>
+			<input type="number" id="n" value="9" onchange="update()">
+		</div>
+		<div>
+			<label>Height: </label>
+			<input type="number" id="m" value="6" onchange="update()">
+		</div>
+		<div>
+			<input type="checkbox" id="points" value="checked" checked onchange="update()">
+			<label>Intersection Points</label>
+		</div>
+		<div>
+			<input type="checkbox" id="shadow" value="checked" checked onchange="update()">
+			<label>Intersected Squares</label>
+		</div>
+	</form>
+	<canvas id="myCanvas"></canvas>
+	<script>
+	let canvas = document.getElementById("myCanvas");
+	let ctx = canvas.getContext("2d");
+
+	let width, height;
+
+	function resize() {
+		let displayWidth = 800;
+		let displayHeight = 500;
+		let scale = 2;
+		canvas.style.width = displayWidth + 'px';
+		canvas.style.height = displayHeight + 'px';
+		width = displayWidth * scale;
+		height = displayHeight * scale;
+		canvas.width = width;
+		canvas.height = height;
+	}
+
+	resize();
+
+	let draw_points, shadow_squares;
+
+	function diagonal_intersects(n, m, i, j) {
+		const y0 = (m * i) / n;
+		const y1 = (m * (i + 1)) / n;
+
+		return Math.max(y0, y1) > j && Math.min(y0, y1) < j + 1;
+	}
+
+	function draw_grid(n, m) {
+		ctx.clearRect(0, 0, width, height);
+		const unit = Math.min(width / n, height / m) * 0.9;
+
+		const gridWidth = n * unit;
+		const gridHeight = m * unit;
+
+		const startX = (width - gridWidth) / 2;
+		const startY = (height - gridHeight) / 2;
+
+		// Background
+		ctx.fillStyle = "#000000";
+		ctx.fillRect(startX, startY, gridWidth, gridHeight);
+
+		// Intersected Cells
+		if (shadow_squares) {
+			for (let i = 0; i < n; i++)
+				for (let j = 0; j < m; j++)
+					if (diagonal_intersects(n, m, i, j)) {
+						ctx.fillStyle = "#333";
+						ctx.fillRect(
+							startX + i * unit,
+							startY + j * unit,
+							unit,
+							unit,
+						);
+					}
+		}
+
+
+		// Grid lines
+		ctx.strokeStyle = "#FFFFFF";
+		ctx.lineWidth = 2;
+
+		ctx.beginPath();
+
+		// Vertical lines
+		for (let x = 0; x <= n; x++) {
+			const px = startX + x * unit;
+			ctx.moveTo(px, startY);
+			ctx.lineTo(px, startY + gridHeight);
+		}
+
+		// Horizontal lines
+		for (let y = 0; y <= m; y++) {
+			const py = startY + y * unit;
+			ctx.moveTo(startX, py);
+			ctx.lineTo(startX + gridWidth, py);
+		}
+
+		ctx.stroke();
+
+		// Diagonal
+		ctx.strokeStyle = "#FFFFFF";
+		ctx.lineWidth = 3;
+		ctx.beginPath();
+		ctx.moveTo(startX, startY);
+		ctx.lineTo(startX + gridWidth, startY + gridHeight);
+		ctx.stroke();
+
+		if (draw_points) {
+			const r = Math.max(2, unit * 0.06);
+
+			// Vertical intersections
+			for (let k = 1; k < n; k++) {
+				const x = startX + k * unit;
+				const yGrid = (m * k) / n;
+				const y = startY + yGrid * unit;
+
+				const isVertex = Number.isInteger(yGrid);
+
+				ctx.fillStyle = isVertex ? "#00FF00" : "#FF0000";
+				ctx.beginPath();
+				ctx.arc(x, y, r, 0, 2 * Math.PI);
+				ctx.fill();
+			}
+
+			// Horizontal intersections that are not vertices
+			for (let l = 1; l < m; l++) {
+				const xGrid = (n * l) / m;
+
+				if (Number.isInteger(xGrid))
+					continue; // already drawn as a green vertex
+
+				const x = startX + xGrid * unit;
+				const y = startY + l * unit;
+
+				ctx.fillStyle = "#FF0000";
+				ctx.beginPath();
+				ctx.arc(x, y, r, 0, 2 * Math.PI);
+				ctx.fill();
+			}
+		}
+
+	}
+
+	function update() {
+		draw_points = document.getElementById("points").checked;
+		shadow_squares = document.getElementById("shadow").checked;
+		n = parseInt(document.getElementById("n").value);
+		m = parseInt(document.getElementById("m").value);
+		draw_grid(n, m);
+	}
+	update();
+
+	</script>
+</body>
+</html>
